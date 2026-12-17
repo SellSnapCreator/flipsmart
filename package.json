@@ -1,0 +1,10 @@
+{
+  "name": "flipsmart",
+  "version": "0.3.1",
+  "private": true,
+  "description": "FlipSmart resale listing helper PWA",
+  "main": "server.js",
+  "scripts": {"start": "node server.js"},
+  "engines": {"node": ">=18"},
+  "dependencies": {"express": "^4.21.2", "openai": "^4.77.0"}
+}
