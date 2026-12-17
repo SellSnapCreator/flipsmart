@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="description" content="FlipSmart helps you price and list items for resale.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>FlipSmart</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1421;--panel:#142337;--panel2:#1b3048;--text:#f4f7fb;--muted:#a9b8c9;--accent:#7dd3fc;--green:#8ce0b0}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(160deg,#102239,#09121e 55%);font:16px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text);min-height:100vh}
+    .wrap{max-width:720px;margin:auto;padding:22px 16px 44px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+    .brand{font-size:25px;font-weight:850;letter-spacing:-1px}.brand span{color:var(--accent)} .pill{font-size:11px;letter-spacing:1px;color:var(--green);border:1px solid #396b5b;border-radius:99px;padding:6px 10px}
+    h1{font-size:34px;line-height:1.05;letter-spacing:-1.5px;margin:8px 0}.sub{color:var(--muted);margin:0 0 22px}
+    .card{background:rgba(20,35,55,.94);border:1px solid #2b4059;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 12px 34px #0003}
+    .upload{border:1.5px dashed #52708d;border-radius:16px;padding:22px;text-align:center;background:#102035}
+    .camera{font-size:36px}.btn{border:0;border-radius:13px;padding:14px 16px;font-weight:750;font-size:15px;cursor:pointer;background:var(--accent);color:#082033;width:100%;margin-top:10px}
+    .btn.secondary{background:#263e58;color:#f4f7fb}.btn.small{width:auto;margin:0;padding:10px 13px;font-size:13px}
+    input,textarea,select{width:100%;background:#0d1a2a;border:1px solid #38516b;border-radius:11px;padding:12px;color:var(--text);font:inherit;margin:7px 0 12px}
+    textarea{min-height:95px;resize:vertical}.label{font-size:13px;color:var(--muted);font-weight:700}
+    .preview{width:100%;max-height:280px;object-fit:contain;border-radius:12px;margin-top:12px;background:#0a111b}
+    .hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0e1d2e;border-radius:13px;padding:13px}.stat b{display:block;font-size:20px;color:var(--green)}.muted{color:var(--muted);font-size:13px}
+    .tabs{display:flex;gap:8px;margin:18px 0}.tab{flex:1;background:#1b3048;color:#d9e5f1;border:0;border-radius:12px;padding:12px;font-weight:700}.tab.active{background:var(--accent);color:#082033}
+    .section-title{font-size:18px;font-weight:800;margin:0 0 12px}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+    .note{font-size:12px;color:#a9b8c9;line-height:1.5}.result{white-space:pre-wrap;background:#0d1a2a;border:1px solid #314962;padding:14px;border-radius:13px;line-height:1.5}
+    footer{text-align:center;color:#8094a9;font-size:12px;margin-top:28px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">Flip<span>Smart</span></div><div class="pill">SELL SMARTER</div></header>
+  <h1>What's it<br>worth?</h1>
+  <p class="sub">Snap it. Price it. List it.</p>
+  <div class="tabs">
+    <button class="tab active" data-tab="scan">Scan item</button>
+    <button class="tab" data-tab="settings">My settings</button>
+  </div>
+
+  <section id="scan">
+    <div class="card">
+      <div class="section-title">1. Photograph your item</div>
+      <div class="upload">
+        <div class="camera">📸</div><b>Take a photo or choose one</b>
+        <p class="muted">For best identification, photograph labels, model numbers and any damage too.</p>
+        <input id="photo" type="file" accept="image/*" capture="environment">
+      </div>
+      <img id="preview" class="preview hidden" alt="Your selected item">
+      <label class="label" for="itemNotes">Anything else to know? (optional)</label>
+      <textarea id="itemNotes" placeholder="e.g. Works perfectly, includes charger, some scratches..."></textarea>
+      <button class="btn" id="scanBtn">Identify item from photo</button>
+      <p id="scanStatus" class="note">Photo recognition needs the server API keys to be configured.</p>
+    </div>
+
+    <div id="listing" class="hidden">
+      <div class="card">
+        <div class="section-title">2. Item details</div>
+        <label class="label">Item name / model</label><input id="itemName" placeholder="Enter identified item">
+        <label class="label">Condition</label>
+        <select id="condition"><option>Good condition</option><option>Like new</option><option>Fair condition</option><option>For parts or not working</option><option>New</option></select>
+        <label class="label">What did you pay? (optional)</label><input id="cost" type="number" min="0" step="0.01" placeholder="$">
+        <label class="label">Your estimated selling price (AUD)</label><input id="price" type="number" min="0" step="0.01" placeholder="e.g. 100">
+        <button class="btn secondary" id="makeListing">Generate my listing</button>
+      </div>
+      <div class="card">
+        <div class="section-title">3. Your description</div>
+        <div id="description" class="result">Your description will appear here.</div>
+        <button class="btn" id="copyDescription">Copy description</button>
+      </div>
+      <div class="card">
+        <div class="section-title">4. Search tags</div>
+        <div id="tags" class="result">Tags will appear here.</div>
+        <button class="btn secondary" id="copyTags">Copy tags</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings" class="hidden">
+    <div class="card">
+      <div class="section-title">Your listing template</div>
+      <label class="label">Location line</label><input id="location" value="Located in Boronia, 3155.">
+      <label class="label">Sign-off</label><input id="signoff" value="Thanks 🤙">
+      <label class="label">Extra wording you want included in every listing</label><textarea id="extra" placeholder="e.g. Pickup preferred. Delivery may be available."></textarea>
+      <label class="label">Description style</label>
+      <select id="style"><option value="friendly">Friendly and casual</option><option value="professional">Professional</option><option value="short">Short and simple</option></select>
+      <button class="btn" id="saveSettings">Save my settings</button>
+      <p id="saved" class="muted"></p>
+    </div>
+    <div class="card">
+      <div class="section-title">Connected research</div>
+      <p class="muted">FlipSmart identifies your item from a photo and helps you prepare a listing. You enter your own estimated selling price. Always check similar local listings before deciding what to charge.</p>
+    </div>
+  </section>
+  <footer>FlipSmart · Starter build · Australian dollars (AUD)</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let imageReady=false;
+function loadSettings(){
+  const s=JSON.parse(localStorage.getItem('flipsmart-settings')||'{}');
+  ['location','signoff','extra','style'].forEach(k=>{if(s[k]!==undefined) $(k).value=s[k]});
+}
+function saveSettings(){
+  const s={};['location','signoff','extra','style'].forEach(k=>s[k]=$(k).value);
+  localStorage.setItem('flipsmart-settings',JSON.stringify(s));$('saved').textContent='Saved on this device ✓';
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+  $('scan').classList.toggle('hidden',b.dataset.tab!=='scan');$('settings').classList.toggle('hidden',b.dataset.tab!=='settings');
+}));
+$('photo').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const u=URL.createObjectURL(f);$('preview').src=u;$('preview').classList.remove('hidden');imageReady=true;
+});
+$('scanBtn').addEventListener('click',async()=>{
+  if(!$('photo').files[0]) { $('scanStatus').textContent='Choose or take a photo first.'; return; }
+  $('listing').classList.remove('hidden'); $('listing').scrollIntoView({behavior:'smooth'});
+  $('scanStatus').textContent='Analysing your photo…'; $('scanBtn').disabled=true;
+  try {
+    const fd=new FormData(); fd.append('photo',$('photo').files[0]); fd.append('notes',$('itemNotes').value);
+    const r=await fetch('/api/identify',{method:'POST',body:fd}); const d=await r.json();
+    if(!r.ok) throw new Error(d.error||'Photo recognition unavailable');
+    $('itemName').value=[d.brand,d.model,d.item_name].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+    if(d.visible_condition) $('condition').value=d.visible_condition.toLowerCase().includes('new')?'New':d.visible_condition.toLowerCase().includes('fair')?'Fair condition':d.visible_condition.toLowerCase().includes('poor')?'For parts or not working':'Good condition';
+    $('scanStatus').textContent=`Identified: ${d.item_name||'Item'} · Confidence: ${d.confidence||'not stated'}. Check details before listing. ${d.identifying_details||''}`;
+  } catch(e) { $('scanStatus').textContent=e.message; }
+  finally { $('scanBtn').disabled=false; }
+});
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function money(v){return v?new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD',maximumFractionDigits:0}).format(v):'—'}
+$('makeListing').addEventListener('click',()=>{
+  const s=JSON.parse(localStorage.getItem('flipsmart-settings')||'{}');
+  const name=$('itemName').value.trim()||'Item';const cond=$('condition').value;const notes=$('itemNotes').value.trim();
+  const style=s.style||'friendly';
+  let intro=style==='professional'?`${name} in ${cond.toLowerCase()}.`:style==='short'?`${name} – ${cond}.`:`${name} in ${cond.toLowerCase()} – ready for its next owner.`;
+  const parts=[intro,notes?`Details: ${notes}`:'',s.extra||'',s.location||'Located in Boronia, 3155.',s.signoff||'Thanks 🤙'].filter(Boolean);
+  $('description').textContent=parts.join('\n\n');
+  const words=(name+' '+name.split(' ').slice(0,2).join(' ')+' second hand pre owned bargain').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,'').split(/\s+/).filter((v,i,a)=>v.length>2&&a.indexOf(v)===i);
+  $('tags').textContent=words.slice(0,12).map(w=>'#'+w.replace(/\s/g,'')).join(' ');
+});
+$('copyDescription').addEventListener('click',()=>navigator.clipboard.writeText($('description').textContent).then(()=>alert('Description copied')));
+$('copyTags').addEventListener('click',()=>navigator.clipboard.writeText($('tags').textContent).then(()=>alert('Tags copied')));
+$('saveSettings').addEventListener('click',saveSettings);
+loadSettings();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
